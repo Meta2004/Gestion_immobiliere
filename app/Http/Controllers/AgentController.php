@@ -169,41 +169,45 @@ class AgentController extends Controller
             'type' => 'required|in:vente,location',
         ]);
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['biens'] as $bienId) {
-                $bien = Bien::findOrFail($bienId);
-                if ($bien->statut !== 'disponible') {
-                    throw new \Exception('Un des biens n’est plus disponible.');
+        try {
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['biens'] as $bienId) {
+                    $bien = Bien::findOrFail($bienId);
+                    if ($bien->statut !== 'disponible') {
+                        throw new \Exception('Un des biens n’est plus disponible.');
+                    }
+
+                    // Vérifier qu'une visite effectuée existe pour ce bien par cet agent
+                    $visiteEffectuee = \App\Models\Visite::where('bien_id', $bien->id)
+                        ->where('agent_id', auth()->id())
+                        ->where('statut', 'effectuée')
+                        ->exists();
+                    if (!$visiteEffectuee) {
+                        throw new \Exception("Impossible de valider la transaction : aucune visite effectuée pour ce bien par cet agent.");
+                    }
+
+                    $montant = $bien->prix ?? 0;
+
+                    $transaction = Transaction::create([
+                        'bien_id' => $bien->id,
+                        'client_id' => $validated['client_id'],
+                        'agent_id' => auth()->id(),
+                        'type' => $validated['type'],
+                        'montant' => $montant,
+                        'date_transaction' => now(),
+                    ]);
+
+                    // Mettre à jour le statut du bien automatiquement
+                    $bien->statut = $validated['type'] === 'vente' ? 'vendu' : 'loué';
+                    $bien->save();
                 }
+            });
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
 
-                // Vérifier qu'une visite effectuée existe pour ce bien par cet agent
-                $visiteEffectuee = \App\Models\Visite::where('bien_id', $bien->id)
-                    ->where('agent_id', auth()->id())
-                    ->where('statut', 'effectuée')
-                    ->exists();
-                if (!$visiteEffectuee) {
-                    throw new \Exception("Impossible de valider la transaction : aucune visite effectuée pour ce bien par cet agent.");
-                }
-
-                $montant = $bien->prix ?? 0;
-
-                $transaction = Transaction::create([
-                    'bien_id' => $bien->id,
-                    'client_id' => $validated['client_id'],
-                    'agent_id' => auth()->id(),
-                    'type' => $validated['type'],
-                    'montant' => $montant,
-                    'date_transaction' => now(),
-                ]);
-
-                // Mettre à jour le statut du bien automatiquement
-                $bien->statut = $validated['type'] === 'vente' ? 'vendu' : 'loué';
-                $bien->save();
-            }
-        });
-
-        return redirect()->route('agent.transactions')
-        ->with('success','Transaction créée avec succès.');
+        return redirect()->route('agent.transactions.list')
+            ->with('success','Transaction créée avec succès.');
     }
 
     public function transactionsList()
