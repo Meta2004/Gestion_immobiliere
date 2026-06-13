@@ -130,11 +130,11 @@
                                             const localisationInput = document.querySelector('input[name="localisation"]');
                                             const initialLat = parseFloat(latInput.value) || null;
                                             const initialLng = parseFloat(lngInput.value) || null;
-                                            const defaultCenter = { lat: 46.2276, lng: 2.2137 };
+                                            const defaultCenter = { lat: 14.4974, lng: -14.4524 };
 
                                             const map = new google.maps.Map(document.getElementById('map'), {
                                                 center: initialLat && initialLng ? { lat: initialLat, lng: initialLng } : defaultCenter,
-                                                zoom: initialLat && initialLng ? 15 : 6,
+                                                zoom: initialLat && initialLng ? 15 : 7,
                                             });
 
                                             let marker = null;

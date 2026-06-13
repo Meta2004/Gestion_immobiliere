@@ -89,7 +89,7 @@ class UserController extends Controller
         }
 
         // Gestion de la checkbox active
-        $data['active'] = $request->has('active') ? 1 : 0;
+        $data['active'] = $request->boolean('active') ? 1 : 0;
 
         // Mettre à jour uniquement les champs fournis
         $user->update($data);

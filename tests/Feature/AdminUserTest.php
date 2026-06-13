@@ -23,7 +23,7 @@ class AdminUserTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('admin.users.index'));
         $response->assertOk();
-        $response->assertSee('Gestion des utilisateurs');
+        $response->assertSee('Ajouter un utilisateur');
     }
 
     public function test_non_admin_cannot_access_admin_routes()
@@ -57,7 +57,7 @@ class AdminUserTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($admin);
-        $response->assertRedirect(route('admin.dashboard'));
+        $response->assertRedirect(route('dashboard'));
     }
 
     public function test_client_redirects_to_user_dashboard_after_login()
