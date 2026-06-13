@@ -29,28 +29,7 @@
             </div>
 
             <div class="bg-white p-4 rounded-[2rem] shadow-sm border border-slate-100 mb-8">
-                <form method="GET" class="flex flex-wrap items-center gap-4">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-filter text-slate-300 ml-2"></i>
-                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest">Statut :</label>
-                        <select name="statut" class="bg-slate-50 border-none rounded-xl text-sm font-bold text-slate-600 focus:ring-2 focus:ring-blue-500 py-2 pr-10">
-                            <option value="">Tous les états</option>
-                            <option value="disponible" {{ request('statut')=='disponible' ? 'selected' : '' }}>Disponible</option>
-                            <option value="vendu" {{ request('statut')=='vendu' ? 'selected' : '' }}>Vendu</option>
-                            <option value="en_attente" {{ request('statut')=='en_attente' ? 'selected' : '' }}>En attente</option>
-                        </select>
-                    </div>
-
-                    <button class="bg-slate-100 text-slate-600 px-6 py-2 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all">
-                        Actualiser
-                    </button>
-
-                    @if(request('statut'))
-                        <a href="{{ route('admin.biens.index') }}" class="text-slate-400 hover:text-red-500 transition-colors text-sm font-bold">
-                            Effacer les filtres
-                        </a>
-                    @endif
-                </form>
+                <x-biens-filtres layout="inline" :reset-url="route('admin.biens.index')" />
             </div>
 
             <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">

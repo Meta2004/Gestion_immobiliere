@@ -54,6 +54,11 @@
                 <input type="number" name="montant" value="{{ old('montant', $transaction->montant) }}" min="0" step="1" class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
             </div>
 
+            <div class="space-y-2">
+                <label class="text-xs font-black uppercase text-slate-400 tracking-widest">Commission Agence (FCFA)</label>
+                <input type="number" name="commission_agence" value="{{ old('commission_agence', $transaction->commission_agence) }}" min="0" step="1" required class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+            </div>
+
             <div class="flex items-center justify-between gap-4 mt-8">
                 <a href="{{ route('agent.transactions.list') }}" class="text-slate-400 font-bold hover:text-slate-600 transition-colors">
                     Annuler

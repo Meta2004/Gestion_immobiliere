@@ -12,36 +12,7 @@
         </div>
 
         <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 mb-8">
-            <form method="GET" action="" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-                <div class="flex flex-col gap-2">
-                    <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Statut</label>
-                    <select name="statut" class="w-full bg-slate-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 font-medium text-slate-700">
-                        <option value="">Tous les statuts</option>
-                        <option value="disponible" {{ request('statut') == 'disponible' ? 'selected' : '' }}>Disponible</option>
-                        <option value="vendu" {{ request('statut') == 'vendu' ? 'selected' : '' }}>Vendu</option>
-                        <option value="loué" {{ request('statut') == 'loué' ? 'selected' : '' }}>Loué</option>
-                    </select>
-                </div>
-
-                <div class="flex flex-col gap-2">
-                    <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Type de bien</label>
-                    <input type="text" name="type" value="{{ request('type') }}" placeholder="Ex: Villa, Studio..." 
-                           class="w-full bg-slate-50 border-none rounded-xl focus:ring-2 focus:ring-blue-500 font-medium text-slate-700 placeholder:text-slate-300">
-                </div>
-
-                <div class="flex flex-col gap-2">
-                    <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Localisation</label>
-                    <div class="relative">
-                        <i class="fas fa-map-marker-alt absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" name="localisation" value="{{ request('localisation') }}" placeholder="Ville ou quartier" 
-                               class="w-full bg-slate-50 border-none rounded-xl pl-11 focus:ring-2 focus:ring-blue-500 font-medium text-slate-700 placeholder:text-slate-300">
-                    </div>
-                </div>
-
-                <button type="submit" class="bg-slate-800 text-white h-[46px] rounded-xl font-bold hover:bg-slate-900 transition-all flex items-center justify-center gap-2 shadow-inner">
-                    <i class="fas fa-filter text-sm"></i> Appliquer les filtres
-                </button>
-            </form>
+            <x-biens-filtres :action="route('agent.biens')" :reset-url="route('agent.biens')" />
         </div>
 
         <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">

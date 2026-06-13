@@ -48,10 +48,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
                             <i class="fas fa-home"></i>
                         </div>
-                        <span class="font-bold text-slate-900 text-lg leading-tight">{{ $v->bien->titre ?? 'Non spécifié' }}</span>
+                        <span class="font-bold text-slate-900 text-lg leading-tight">{{ $visite->bien->titre ?? 'Non spécifié' }}</span>
                     </div>
                 </div>
-
                 <div class="pt-6 border-t border-slate-50">
                     <p class="text-[10px] font-black uppercase text-slate-400 mb-2">Agent assigné</p>
                     <div class="flex items-center gap-4">

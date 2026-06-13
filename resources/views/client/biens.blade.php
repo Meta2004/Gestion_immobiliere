@@ -9,11 +9,11 @@
                 <h2 class="text-4xl font-black text-slate-900 tracking-tight">Biens <span class="text-blue-600">disponibles</span></h2>
                 <p class="text-slate-500 mt-2 font-medium">Trouvez la perle rare parmi nos meilleures opportunités.</p>
             </div>
-            <div class="flex bg-white p-1 rounded-2xl shadow-sm border border-slate-100">
-                <button class="px-6 py-2 bg-blue-600 text-white rounded-xl font-bold shadow-md transition">Tout voir</button>
-                <button class="px-6 py-2 text-slate-500 font-bold hover:text-blue-600 transition">Ventes</button>
-                <button class="px-6 py-2 text-slate-500 font-bold hover:text-blue-600 transition">Locations</button>
-            </div>
+            <p class="text-slate-500 font-medium">{{ $biens->total() }} propriétés trouvées</p>
+        </div>
+
+        <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6 mb-10">
+            <x-biens-filtres :action="route('client.biens')" :reset-url="route('client.biens')" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

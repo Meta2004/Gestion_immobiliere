@@ -78,12 +78,24 @@
                                     </div>
 
                                     <div class="space-y-2">
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Type d'opération</label>
+                                        <select name="transaction_type" required class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+                                            <option value="">-- Sélectionner --</option>
+                                            <option value="vente" {{ old('transaction_type', $bien->transaction_type)=='vente' ? 'selected' : '' }}>Vente</option>
+                                            <option value="location" {{ old('transaction_type', $bien->transaction_type)=='location' ? 'selected' : '' }}>Location</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="space-y-2">
                                         <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Type de bien</label>
                                         <select name="type" required class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
                                             <option value="">-- Sélectionner --</option>
                                             <option value="appartement" {{ old('type', $bien->type)=='appartement' ? 'selected' : '' }}>Appartement</option>
                                             <option value="maison" {{ old('type', $bien->type)=='maison' ? 'selected' : '' }}>Maison</option>
+                                            <option value="villa" {{ old('type', $bien->type)=='villa' ? 'selected' : '' }}>Villa</option>
                                             <option value="terrain" {{ old('type', $bien->type)=='terrain' ? 'selected' : '' }}>Terrain</option>
+                                            <option value="bureau" {{ old('type', $bien->type)=='bureau' ? 'selected' : '' }}>Bureau</option>
+                                            <option value="commerce" {{ old('type', $bien->type)=='commerce' ? 'selected' : '' }}>Commerce</option>
                                             <option value="autre" {{ old('type', $bien->type)=='autre' ? 'selected' : '' }}>Autre</option>
                                         </select>
                                     </div>
@@ -94,6 +106,109 @@
                                                class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
                                         @error('localisation') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                                     </div>
+                                    <div class="space-y-2">
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Quartier</label>
+                                        <input type="text" name="quartier" value="{{ old('quartier', $bien->quartier) }}"
+                                               class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+                                        @error('quartier') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Surface (m²)</label>
+                                        <input type="number" step="0.01" name="surface" value="{{ old('surface', $bien->surface) }}"
+                                               class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Latitude (GPS)</label>
+                                            <input type="text" name="gps_lat" value="{{ old('gps_lat', $bien->gps_lat) }}"
+                                                   class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Longitude (GPS)</label>
+                                            <input type="text" name="gps_lng" value="{{ old('gps_lng', $bien->gps_lng) }}"
+                                                   class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700">
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1 mb-2 block">Sélectionner les coordonnées (cliquer sur la carte)</label>
+                                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+e2m0wVb0h2gVY3f4n2k0Q1p3wQw5f5s5b5v5Zc+I=" crossorigin="" />
+                                        <div id="map-edit" class="w-full h-64 rounded-xl border border-slate-200"></div>
+                                    </div>
+
+                                    <script>
+                                        function initEditMap() {
+                                            const latInput = document.querySelector('input[name="gps_lat"]');
+                                            const lngInput = document.querySelector('input[name="gps_lng"]');
+                                            const localisationInput = document.querySelector('input[name="localisation"]');
+                                            const initialLat = parseFloat(latInput.value) || null;
+                                            const initialLng = parseFloat(lngInput.value) || null;
+                                            const defaultCenter = { lat: 46.2276, lng: 2.2137 };
+
+                                            const map = new google.maps.Map(document.getElementById('map-edit'), {
+                                                center: initialLat && initialLng ? { lat: initialLat, lng: initialLng } : defaultCenter,
+                                                zoom: initialLat && initialLng ? 15 : 6,
+                                            });
+
+                                            let marker = null;
+                                            if (initialLat && initialLng) {
+                                                marker = new google.maps.Marker({
+                                                    position: { lat: initialLat, lng: initialLng },
+                                                    map: map,
+                                                    draggable: true,
+                                                });
+                                                marker.addListener('dragend', function(event) {
+                                                    latInput.value = event.latLng.lat().toFixed(6);
+                                                    lngInput.value = event.latLng.lng().toFixed(6);
+                                                });
+                                            }
+
+                                            map.addListener('click', function(event) {
+                                                const latlng = event.latLng;
+                                                if (!marker) {
+                                                    marker = new google.maps.Marker({
+                                                        position: latlng,
+                                                        map: map,
+                                                        draggable: true,
+                                                    });
+                                                    marker.addListener('dragend', function(event) {
+                                                        latInput.value = event.latLng.lat().toFixed(6);
+                                                        lngInput.value = event.latLng.lng().toFixed(6);
+                                                    });
+                                                } else {
+                                                    marker.setPosition(latlng);
+                                                }
+                                                latInput.value = latlng.lat().toFixed(6);
+                                                lngInput.value = latlng.lng().toFixed(6);
+                                            });
+
+                                            const autocomplete = new google.maps.places.Autocomplete(localisationInput);
+                                            autocomplete.addListener('place_changed', function() {
+                                                const place = autocomplete.getPlace();
+                                                if (!place.geometry) return;
+                                                const latlng = place.geometry.location;
+                                                map.setCenter(latlng);
+                                                map.setZoom(15);
+                                                if (!marker) {
+                                                    marker = new google.maps.Marker({
+                                                        map: map,
+                                                        position: latlng,
+                                                        draggable: true,
+                                                    });
+                                                    marker.addListener('dragend', function(event) {
+                                                        latInput.value = event.latLng.lat().toFixed(6);
+                                                        lngInput.value = event.latLng.lng().toFixed(6);
+                                                    });
+                                                } else {
+                                                    marker.setPosition(latlng);
+                                                }
+                                                latInput.value = latlng.lat().toFixed(6);
+                                                lngInput.value = latlng.lng().toFixed(6);
+                                            });
+                                        }
+                                    </script>
+                                    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places&callback=initEditMap" async defer></script>
                                 </div>
                             </div>
 
@@ -104,8 +219,11 @@
                                 <div class="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
                                     <select name="statut" required class="w-full bg-white border-2 border-white rounded-2xl py-3 px-4 focus:border-blue-500 focus:ring-0 transition-all font-bold text-slate-700 shadow-sm">
                                         <option value="disponible" {{ old('statut', $bien->statut)=='disponible' ? 'selected' : '' }}>🟢 Disponible à la vente</option>
-                                        <option value="vendu" {{ old('statut', $bien->statut)=='vendu' ? 'selected' : '' }}>🔴 Marquer comme Vendu</option>
                                         <option value="en_attente" {{ old('statut', $bien->statut)=='en_attente' ? 'selected' : '' }}>🟡 Compromis en cours (Attente)</option>
+                                        <option value="réservé" {{ old('statut', $bien->statut)=='réservé' ? 'selected' : '' }}>🟣 Réservé</option>
+                                        <option value="vendu" {{ old('statut', $bien->statut)=='vendu' ? 'selected' : '' }}>🔴 Marquer comme Vendu</option>
+                                        <option value="loué" {{ old('statut', $bien->statut)=='loué' ? 'selected' : '' }}>🔵 Loué</option>
+                                        <option value="archivé" {{ old('statut', $bien->statut)=='archivé' ? 'selected' : '' }}>🔒 Archivé</option>
                                     </select>
                                 </div>
                             </div>

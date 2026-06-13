@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Bien;
-use App\Models\Transaction;
 use App\Models\Demande;
-Use App\Models\Agent;
-use App\Models\Client;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Visite;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AgentController extends Controller
@@ -27,6 +25,7 @@ class AgentController extends Controller
             ->orWhere('id', $transaction->bien_id)
             ->get();
         $clients = User::where('role', 'client')->get();
+
         return view('agent.transaction_edit', compact('transaction', 'biens', 'clients'));
     }
 
@@ -43,21 +42,30 @@ class AgentController extends Controller
             'client_id' => 'required|exists:users,id',
             'type' => 'required|in:vente,location',
             'montant' => 'required|numeric|min:0',
+            'commission_agence' => 'required|numeric|min:0',
         ]);
+
+        $bien = Bien::findOrFail($validated['bien_id']);
+        if ($bien->transaction_type !== $validated['type']) {
+            return back()->withInput()->with('error', 'Le type de transaction choisi doit correspondre à la nature du bien (' . $bien->transaction_type . ').');
+        }
+
         $transaction->update($validated);
+
         return redirect()->route('agent.transactions.list')->with('success', 'Transaction modifiée avec succès.');
     }
+
     public function dashboard()
     {
         $agentId = auth()->id();
         $biens_count = Bien::where('statut', 'disponible')->where('user_id', $agentId)->count();
         $transactions_count = Transaction::where('agent_id', $agentId)->count();
         $demandes_count = Demande::where('statut', 'en_attente')
-            ->whereHas('bien', function($q) use ($agentId) {
+            ->whereHas('bien', function ($q) use ($agentId) {
                 $q->where('user_id', $agentId);
             })
             ->count();
-        $clients_count = User::where('role', 'client')->whereHas('demandes', function($q) use ($agentId) {
+        $clients_count = User::where('role', 'client')->whereHas('demandes', function ($q) use ($agentId) {
             $q->where('agent_id', $agentId);
         })->count();
 
@@ -73,21 +81,10 @@ class AgentController extends Controller
     public function biens(Request $request)
     {
         $agent = auth()->user();
-        $query = Bien::where('user_id', $agent->id);
-
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
-        }
-
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->filled('localisation')) {
-            $query->where('localisation', $request->localisation);
-        }
-
-        $biens = $query->get();
+        $biens = Bien::where('user_id', $agent->id)
+            ->filtered($request)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return view('agent.biens', compact('biens'));
     }
@@ -96,67 +93,38 @@ class AgentController extends Controller
     public function showBien(Bien $bien)
     {
         $agent = auth()->user();
-        if($bien->user_id !== $agent->id){
+        if ($bien->user_id !== $agent->id) {
             abort(403);
         }
+
         return view('agent.biens_show', compact('bien'));
     }
 
-    // Modifier le statut d'un bien (formulaire)
-    public function editBien(Bien $bien)
-    {
-        $agent = auth()->user();
-        if($bien->user_id !== $agent->id){
-            abort(403);
-        }
-        if($bien->statut !== 'disponible'){
-            return redirect()->route('agent.biens')->withErrors(['bien'=>'Impossible de modifier le statut d’un bien non disponible.']);
-        }
-        return view('agent.biens_edit', compact('bien'));
-    }
-
-    // Mise à jour du statut d'un bien
-    public function updateBien(Request $request, Bien $bien)
-    {
-        $agent = auth()->user();
-        if($bien->user_id !== $agent->id){
-            abort(403);
-        }
-        if($bien->statut !== 'disponible'){
-            return redirect()->route('agent.biens')->withErrors(['bien'=>'Impossible de modifier le statut d’un bien non disponible.']);
-        }
-        $data = $request->validate([
-            'statut' => 'required|string|in:disponible,vendu,en_attente,loué',
-        ]);
-        $bien->update($data);
-        return redirect()->route('agent.biens')->with('success','Statut du bien mis à jour.');
-    }
-
-    // 🔹 Afficher formulaire création transaction
+    // Afficher formulaire création transaction
     public function create()
     {
         // Récupérer les clients ayant fait une demande ou une visite avec cet agent
         $agentId = auth()->id();
         $clients = User::where('role', 'client')
-            ->where(function($query) use ($agentId) {
-                $query->whereHas('demandes', function($q) use ($agentId) {
+            ->where(function ($query) use ($agentId) {
+                $query->whereHas('demandes', function ($q) use ($agentId) {
                     $q->where('agent_id', $agentId);
                 })
-                ->orWhereHas('transactionsAsClient', function($q) use ($agentId) {
-                    $q->where('agent_id', $agentId);
-                })
-                ->orWhereHas('transactionsAsClient.bien', function($q) use ($agentId) {
-                    $q->where('user_id', $agentId);
-                })
-                ->orWhereHas('demandes.visite', function($q) use ($agentId) {
-                    $q->where('agent_id', $agentId);
-                });
+                    ->orWhereHas('transactionsAsClient', function ($q) use ($agentId) {
+                        $q->where('agent_id', $agentId);
+                    })
+                    ->orWhereHas('transactionsAsClient.bien', function ($q) use ($agentId) {
+                        $q->where('user_id', $agentId);
+                    })
+                    ->orWhereHas('demandes.visite', function ($q) use ($agentId) {
+                        $q->where('agent_id', $agentId);
+                    });
             })
             ->distinct()
             ->get();
-        $biens = Bien::where('statut','disponible')->get();
+        $biens = Bien::where('statut', 'disponible')->get();
 
-        return view('agent.transactions', compact('clients','biens'));
+        return view('agent.transactions', compact('clients', 'biens'));
     }
 
     // 🔹 Enregistrer transaction
@@ -167,14 +135,32 @@ class AgentController extends Controller
             'biens' => 'required|array',
             'biens.*' => 'exists:biens,id',
             'type' => 'required|in:vente,location',
+            'commission_agence' => 'required|numeric|min:0',
+            'documents' => 'nullable|array',
+            'documents.*' => 'file|max:10240',
         ]);
 
+        $storedDocuments = [];
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $document) {
+                $path = $document->store('transaction_documents', 'public');
+                $storedDocuments[] = [
+                    'path' => $path,
+                    'name' => $document->getClientOriginalName(),
+                ];
+            }
+        }
+
         try {
-            DB::transaction(function () use ($validated) {
+            DB::transaction(function () use ($validated, $storedDocuments) {
                 foreach ($validated['biens'] as $bienId) {
                     $bien = Bien::findOrFail($bienId);
                     if ($bien->statut !== 'disponible') {
                         throw new \Exception('Un des biens n’est plus disponible.');
+                    }
+
+                    if ($bien->transaction_type !== $validated['type']) {
+                        throw new \Exception('Le bien sélectionné est en "'.$bien->transaction_type.'" et ne peut pas être traité comme une "'.$validated['type'].'".');
                     }
 
                     // Vérifier qu'une visite effectuée existe pour ce bien par cet agent
@@ -182,8 +168,8 @@ class AgentController extends Controller
                         ->where('agent_id', auth()->id())
                         ->where('statut', 'effectuée')
                         ->exists();
-                    if (!$visiteEffectuee) {
-                        throw new \Exception("Impossible de valider la transaction : aucune visite effectuée pour ce bien par cet agent.");
+                    if (! $visiteEffectuee) {
+                        throw new \Exception('Impossible de valider la transaction : aucune visite effectuée pour ce bien par cet agent.');
                     }
 
                     $montant = $bien->prix ?? 0;
@@ -194,7 +180,9 @@ class AgentController extends Controller
                         'agent_id' => auth()->id(),
                         'type' => $validated['type'],
                         'montant' => $montant,
+                        'commission_agence' => $validated['commission_agence'],
                         'date_transaction' => now(),
+                        'documents' => $storedDocuments,
                     ]);
 
                     // Mettre à jour le statut du bien automatiquement
@@ -207,15 +195,16 @@ class AgentController extends Controller
         }
 
         return redirect()->route('agent.transactions.list')
-            ->with('success','Transaction créée avec succès.');
+            ->with('success', 'Transaction créée avec succès.');
     }
 
     public function transactionsList()
     {
-        $transactions = \App\Models\Transaction::with(['bien','client'])
+        $transactions = \App\Models\Transaction::with(['bien', 'client'])
             ->where('agent_id', auth()->id())
             ->latest()
             ->get();
+
         return view('agent.transactions_list', compact('transactions'));
     }
 
@@ -223,9 +212,9 @@ class AgentController extends Controller
     public function demandes()
     {
         $agentId = auth()->id();
-        $demandes = Demande::with(['bien','client'])
+        $demandes = Demande::with(['bien', 'client'])
             ->where('statut', 'en_attente')
-            ->whereHas('bien', function($q) use ($agentId) {
+            ->whereHas('bien', function ($q) use ($agentId) {
                 $q->where('user_id', $agentId);
             })
             ->get();
@@ -251,7 +240,7 @@ class AgentController extends Controller
             }
 
             $demande->update([
-                'statut' => $request->statut
+                'statut' => $request->statut,
             ]);
 
             if ($request->statut === 'acceptee') {
@@ -281,7 +270,7 @@ class AgentController extends Controller
 
         return view('agent.clients', compact('clients'));
     }
-    
+
     // Afficher l'historique d'un client pour un agent
     public function clientHistorique(User $client)
     {
@@ -292,112 +281,17 @@ class AgentController extends Controller
 
         // Charger uniquement les demandes et transactions liées à cet agent
         $client->load([
-            'demandes' => function($query) {
+            'demandes' => function ($query) {
                 $query->where('agent_id', auth()->id())
                     ->with('bien'); // charger le bien associé
             },
-            'transactionsAsClient' => function($query) {
+            'transactionsAsClient' => function ($query) {
                 $query->where('agent_id', auth()->id())
                     ->with('bien'); // charger le bien associé
-            }
+            },
         ]);
         $transactions = $client->transactionsAsClient;
-        return view('agent.client_historique', compact('client','transactions'));
-    }
 
-    public function visites()
-    {
-        $visites = Visite::where('agent_id', auth()->id())
-                        ->with(['client', 'bien', 'demande'])
-                        ->orderBy('date_visite', 'desc')
-                        ->get();
-
-        return view('agent.visites', compact('visites'));
-    }
-
-    /**
-     * 🔹 Afficher formulaire création d'une visite
-     */
-    public function createVisite()
-    {
-        $demandes = Demande::where('statut', 'acceptee')
-                        ->where('agent_id', auth()->id())
-                        ->get();
-
-        $clients = User::where('role', 'client')->get();
-        $biens   = Bien::where('statut', 'disponible')->get();
-
-        return view('agent.visites_create', compact('demandes','clients','biens'));
-    }
-
-    /**
-     * 🔹 Enregistrer une nouvelle visite
-     */
-    public function storeVisite(Request $request)
-    {
-        $data = $request->validate([
-            'demande_id'  => 'required|exists:demandes,id',
-            'client_id'   => 'required|exists:users,id',
-            'bien_id'     => 'required|exists:biens,id',
-            'date_visite' => 'required|date',
-            'statut'      => 'required|in:planifiée,effectuée,annulée',
-            'remarques'   => 'nullable|string',
-        ]);
-
-        $data['agent_id'] = auth()->id();
-
-        Visite::create($data);
-
-        return redirect()->route('agent.visites')->with('success', 'Visite créée avec succès.');
-    }
-
-    /**
-     * 🔹 Afficher formulaire édition d'une visite
-     */
-    public function editVisite(Visite $visite)
-    {
-        if ($visite->agent_id !== auth()->id()) abort(403);
-
-        $demandes = Demande::where('statut', 'acceptee')
-                        ->where('agent_id', auth()->id())
-                        ->get();
-
-        $clients = User::where('role', 'client')->get();
-        $biens   = Bien::all();
-
-        return view('agent.visites_edit', compact('visite','demandes','clients','biens'));
-    }
-
-    /**
-     * 🔹 Mettre à jour une visite
-     */
-    public function updateVisite(Request $request, Visite $visite)
-    {
-        if ($visite->agent_id !== auth()->id()) abort(403);
-
-        $rules = [
-            'demande_id'  => 'sometimes|required|exists:demandes,id',
-            'client_id'   => 'sometimes|required|exists:users,id',
-            'bien_id'     => 'sometimes|required|exists:biens,id',
-            'date_visite' => 'sometimes|required|date',
-            'statut'      => 'sometimes|required|in:planifiée,effectuée,annulée',
-            'remarques'   => 'nullable|string',
-        ];
-        $data = $request->validate($rules);
-        $data['agent_id'] = auth()->id();
-        $visite->update($data);
-        return redirect()->route('agent.visites')->with('success', 'Visite mise à jour.');
-    }
-
-    /**
-     * 🔹 Supprimer une visite
-     */
-    public function destroyVisite(Visite $visite)
-    {
-        if ($visite->agent_id !== auth()->id()) abort(403);
-
-        $visite->delete();
-
-        return redirect()->route('agent.visites')->with('success', 'Visite supprimée.');
+        return view('agent.client_historique', compact('client', 'transactions'));
     }
 }

@@ -9,7 +9,11 @@
                 <span class="text-blue-600 font-bold uppercase tracking-widest text-sm">Découvrez nos opportunités</span>
                 <h2 class="text-4xl md:text-5xl font-black text-slate-900 mt-2">Liste des <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500">biens immobiliers</span></h2>
             </div>
-            <p class="text-slate-500 font-medium">{{ $biens->count() }} propriétés disponibles</p>
+            <p class="text-slate-500 font-medium">{{ $biens->total() }} propriétés trouvées</p>
+        </div>
+
+        <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6 mb-10">
+            <x-biens-filtres :action="route('biens.index')" :reset-url="route('biens.index')" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
@@ -17,14 +21,13 @@
                 <div class="group bg-white rounded-[2rem] overflow-hidden border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500">
                     
                     <div class="relative overflow-hidden">
-                        <img src="{{ asset('storage/'.$bien->image) }}" 
+                        <img src="{{ asset('storage/' . ($bien->photos->first()?->path ?? $bien->image)) }}" 
                              alt="{{ $bien->titre }}" 
                              class="h-72 w-full object-cover transform group-hover:scale-110 transition-transform duration-700">
                         
-                        <div class="absolute top-4 left-4">
-                            <span class="bg-white/90 backdrop-blur-sm text-slate-900 text-xs font-black px-4 py-2 rounded-full shadow-sm uppercase tracking-tighter">
-                                {{ $bien->type ?? 'Exclusivité' }}
-                            </span>
+                        <div class="absolute top-4 left-4 space-y-2">
+                            <span class="bg-white/90 text-slate-900 text-xs font-black px-4 py-2 rounded-full uppercase tracking-widest shadow-sm">{{ $bien->type ?? 'Type inconnu' }}</span>
+                            <span class="bg-slate-900/80 text-white text-xs font-black px-4 py-2 rounded-full uppercase tracking-widest">{{ ucfirst($bien->transaction_type ?? 'Transaction') }}</span>
                         </div>
 
                         <div class="absolute bottom-4 right-4">
@@ -64,6 +67,10 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div class="mt-10">
+            {{ $biens->links() }}
         </div>
     </div>
 </div>

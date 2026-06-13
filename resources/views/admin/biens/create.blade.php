@@ -56,13 +56,27 @@
 
 
                                     <div>
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Type d'opération</label>
+                                        <select name="transaction_type" required
+                                                class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="vente" {{ old('transaction_type')=='vente' ? 'selected' : '' }}>Vente</option>
+                                            <option value="location" {{ old('transaction_type')=='location' ? 'selected' : '' }}>Location</option>
+                                        </select>
+                                        @error('transaction_type') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div>
                                         <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Type</label>
                                         <select name="type" required
                                                 class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
                                             <option value="">-- Choisir --</option>
                                             <option value="maison">Maison</option>
                                             <option value="appartement">Appartement</option>
+                                            <option value="villa">Villa</option>
                                             <option value="terrain">Terrain</option>
+                                            <option value="bureau">Bureau</option>
+                                            <option value="commerce">Commerce</option>
                                         </select>
                                         @error('type') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                                     </div>
@@ -75,13 +89,123 @@
                                     </div>
 
                                     <div>
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Quartier</label>
+                                        <input type="text" name="quartier" value="{{ old('quartier') }}" 
+                                               class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
+                                        @error('quartier') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div>
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Surface (m²)</label>
+                                        <input type="number" step="0.01" name="surface" value="{{ old('surface') }}"
+                                               class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
+                                        @error('surface') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Latitude (GPS)</label>
+                                            <input type="text" name="gps_lat" value="{{ old('gps_lat') }}"
+                                                   class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
+                                            @error('gps_lat') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Longitude (GPS)</label>
+                                            <input type="text" name="gps_lng" value="{{ old('gps_lng') }}"
+                                                   class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
+                                            @error('gps_lng') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1 mb-2 block">Sélectionner les coordonnées (cliquer sur la carte)</label>
+                                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+e2m0wVb0h2gVY3f4n2k0Q1p3wQw5f5s5b5v5Zc+I=" crossorigin="" />
+                                        <div id="map" class="w-full h-64 rounded-xl border border-slate-200"></div>
+                                    </div>
+
+                                    <script>
+                                        function initCreateMap() {
+                                            const latInput = document.querySelector('input[name="gps_lat"]');
+                                            const lngInput = document.querySelector('input[name="gps_lng"]');
+                                            const localisationInput = document.querySelector('input[name="localisation"]');
+                                            const initialLat = parseFloat(latInput.value) || null;
+                                            const initialLng = parseFloat(lngInput.value) || null;
+                                            const defaultCenter = { lat: 46.2276, lng: 2.2137 };
+
+                                            const map = new google.maps.Map(document.getElementById('map'), {
+                                                center: initialLat && initialLng ? { lat: initialLat, lng: initialLng } : defaultCenter,
+                                                zoom: initialLat && initialLng ? 15 : 6,
+                                            });
+
+                                            let marker = null;
+                                            if (initialLat && initialLng) {
+                                                marker = new google.maps.Marker({
+                                                    position: { lat: initialLat, lng: initialLng },
+                                                    map: map,
+                                                    draggable: true,
+                                                });
+                                                marker.addListener('dragend', function(event) {
+                                                    latInput.value = event.latLng.lat().toFixed(6);
+                                                    lngInput.value = event.latLng.lng().toFixed(6);
+                                                });
+                                            }
+
+                                            map.addListener('click', function(event) {
+                                                const latlng = event.latLng;
+                                                if (!marker) {
+                                                    marker = new google.maps.Marker({
+                                                        position: latlng,
+                                                        map: map,
+                                                        draggable: true,
+                                                    });
+                                                    marker.addListener('dragend', function(event) {
+                                                        latInput.value = event.latLng.lat().toFixed(6);
+                                                        lngInput.value = event.latLng.lng().toFixed(6);
+                                                    });
+                                                } else {
+                                                    marker.setPosition(latlng);
+                                                }
+                                                latInput.value = latlng.lat().toFixed(6);
+                                                lngInput.value = latlng.lng().toFixed(6);
+                                            });
+
+                                            const autocomplete = new google.maps.places.Autocomplete(localisationInput);
+                                            autocomplete.addListener('place_changed', function() {
+                                                const place = autocomplete.getPlace();
+                                                if (!place.geometry) return;
+                                                const latlng = place.geometry.location;
+                                                map.setCenter(latlng);
+                                                map.setZoom(15);
+                                                if (!marker) {
+                                                    marker = new google.maps.Marker({
+                                                        map: map,
+                                                        position: latlng,
+                                                        draggable: true,
+                                                    });
+                                                    marker.addListener('dragend', function(event) {
+                                                        latInput.value = event.latLng.lat().toFixed(6);
+                                                        lngInput.value = event.latLng.lng().toFixed(6);
+                                                    });
+                                                } else {
+                                                    marker.setPosition(latlng);
+                                                }
+                                                latInput.value = latlng.lat().toFixed(6);
+                                                lngInput.value = latlng.lng().toFixed(6);
+                                            });
+                                        }
+                                    </script>
+                                    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places&callback=initCreateMap" async defer></script>
+
+                                    <div>
                                         <label class="text-xs font-black uppercase text-slate-400 tracking-widest ml-1">Statut</label>
                                         <select name="statut" required
                                                 class="w-full bg-slate-50 border-2 border-slate-50 rounded-2xl py-3 px-4 focus:bg-white focus:border-blue-500 font-bold">
                                             <option value="disponible">🟢 Disponible</option>
                                             <option value="en_attente">🟡 En attente</option>
+                                            <option value="réservé">🟣 Réservé</option>
                                             <option value="vendu">🔴 Vendu</option>
                                             <option value="loué">🔵 Loué</option>
+                                            <option value="archivé">🔒 Archivé</option>
                                         </select>
                                         @error('statut') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                                     </div>

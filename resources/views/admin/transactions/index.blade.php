@@ -91,6 +91,11 @@
                                             <i class="fas fa-eye text-sm"></i>
                                             <span class="hidden lg:inline">Détails</span>
                                         </a>
+                                        <a href="{{ route('transactions.facture', $tx) }}" target="_blank"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-blue-600 hover:text-white transition-all duration-200 border border-blue-100 shadow-sm">
+                                            <i class="fas fa-file-invoice text-sm"></i>
+                                            <span class="hidden lg:inline">Facture</span>
+                                        </a>
                                     </div>
                                 </td>
                             </tr>

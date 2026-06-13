@@ -18,12 +18,20 @@
 
             <div class="mb-10">
                 <div class="bg-slate-900 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div>
-                            <p class="text-slate-400 font-medium mb-1">Chiffre d'affaires total enregistré</p>
-                            <h3 class="text-4xl md:text-5xl font-black text-white">
-                                {{ number_format($ca ?? 0, 0, ',', ' ') }} <span class="text-xl font-light text-slate-400">FCFA</span>
-                            </h3>
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row gap-8 lg:gap-12">
+                            <div>
+                                <p class="text-slate-400 text-sm font-medium mb-1">Volume des ventes (CA)</p>
+                                <h3 class="text-3xl md:text-4xl font-black text-white">
+                                    {{ number_format($ca ?? 0, 0, ',', ' ') }} <span class="text-lg font-light text-slate-400">FCFA</span>
+                                </h3>
+                            </div>
+                            <div class="border-t sm:border-t-0 sm:border-l border-white/10 pt-4 sm:pt-0 sm:pl-8 lg:pl-12">
+                                <p class="text-slate-400 text-sm font-medium mb-1">Commissions agence cumulées</p>
+                                <h3 class="text-3xl md:text-4xl font-black text-emerald-400">
+                                    {{ number_format($revenusCommissions ?? 0, 0, ',', ' ') }} <span class="text-lg font-light text-slate-400">FCFA</span>
+                                </h3>
+                            </div>
                         </div>
                         <div class="flex gap-3">
                             <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
@@ -157,6 +165,58 @@
                             </div>
                         </div>
                     </a>
+                </div>
+            </div>
+
+            <!-- Performance des agents -->
+            <div class="mb-12">
+                <div class="flex items-center justify-between mb-4 ml-1">
+                    <h4 class="text-lg font-bold text-slate-700">Performance des agents</h4>
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-200 px-3 py-1 rounded-full">{{ $performanceParAgent->count() }} Agents actifs</span>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Agent</th>
+                                    <th scope="col" class="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Transactions signées</th>
+                                    <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Commissions générées</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                @forelse($performanceParAgent as $perf)
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm uppercase">
+                                                    {{ substr($perf->agent->name ?? 'A', 0, 2) }}
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm font-semibold text-slate-800">{{ $perf->agent->name ?? 'Agent inconnu' }}</p>
+                                                    <p class="text-xs text-slate-500">{{ $perf->agent->email ?? '' }}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                                            <span class="inline-flex items-center justify-center px-3 py-1 text-sm font-bold text-indigo-700 bg-indigo-50 rounded-full border border-indigo-100">
+                                                {{ $perf->total }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-emerald-600">
+                                            {{ number_format($perf->commission, 0, ',', ' ') }} FCFA
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="px-6 py-8 text-center text-slate-500 text-sm">
+                                            Aucune transaction enregistrée pour le moment.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 

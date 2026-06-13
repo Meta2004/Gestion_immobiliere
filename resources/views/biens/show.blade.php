@@ -1,34 +1,12 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $bien->titre }} - ImmoGestion</title>
-    @vite('resources/css/app.css')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+@extends('layouts.app')
 
-    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="/" class="text-2xl font-black text-blue-600 tracking-tighter italic">Immo<span class="text-slate-900">Gestion.</span></a>
-
-            <nav class="hidden md:flex items-center space-x-8">
-                @auth
-                    <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-900/10">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}" class="font-bold text-slate-600 hover:text-blue-600 transition">Connexion</a>
-                    <a href="{{ route('register') }}" class="px-5 py-2.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200">Commencer</a>
-                @endauth
-            </nav>
-        </div>
-    </header>
+@section('content')
 
     <main class="py-12">
         <div class="container mx-auto px-4 max-w-6xl">
             
             <nav class="flex mb-8 text-sm text-slate-400 font-medium">
-                <a href="/" class="hover:text-blue-600">Accueil</a>
+                <a href="{{ route('biens.index') }}" class="hover:text-blue-600">Biens</a>
                 <span class="mx-2">/</span>
                 <span class="text-slate-600">{{ $bien->titre }}</span>
             </nav>
@@ -56,6 +34,23 @@
                             <i class="fas fa-map-marker-alt text-blue-600 mr-2"></i>
                             <span class="text-slate-700 font-bold">Localisation :</span>
                             <span class="ml-2 text-slate-500">{{ $bien->localisation ?? 'Non renseignée' }}</span>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-ruler-combined text-blue-600 mr-2"></i>
+                            <span class="text-slate-700 font-bold">Surface :</span>
+                            <span class="ml-2 text-slate-500">{{ $bien->surface ? number_format($bien->surface, 2, ',', ' ') . ' m²' : 'Non renseignée' }}</span>
+                        </div>
+
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-map-pin text-blue-600 mr-2"></i>
+                            <span class="text-slate-700 font-bold">Coordonnées GPS :</span>
+                            <span class="ml-2 text-slate-500">
+                                @if($bien->gps_lat && $bien->gps_lng)
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ $bien->gps_lat }},{{ $bien->gps_lng }}" target="_blank" class="hover:underline text-slate-600">{{ $bien->gps_lat }}, {{ $bien->gps_lng }}</a>
+                                @else
+                                    Non renseignées
+                                @endif
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -95,7 +90,7 @@
                     </div>
                     @endif
 
-                    <a href="{{ url('/') }}" class="flex items-center justify-center gap-2 text-slate-400 font-bold hover:text-blue-600 transition-colors py-4">
+                    <a href="{{ route('biens.index') }}" class="flex items-center justify-center gap-2 text-slate-400 font-bold hover:text-blue-600 transition-colors py-4">
                         <i class="fas fa-arrow-left text-sm"></i>
                         Retour aux annonces
                     </a>
@@ -111,5 +106,4 @@
         </div>
     </footer> -->
 
-</body>
-</html>
+@endsection

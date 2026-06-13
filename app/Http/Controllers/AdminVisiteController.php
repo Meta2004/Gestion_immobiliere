@@ -2,38 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Visite;
-use App\Models\Demande;
 use App\Models\Bien;
+use App\Models\Demande;
 use App\Models\User;
+use App\Models\Visite;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class AdminVisiteController extends Controller
 {
     public function index()
     {
-        $query = Visite::with(['demande','client','agent','bien']);
+        $query = Visite::with(['demande', 'client', 'agent', 'bien']);
 
         // Recherche texte (bien titre ou client name)
-        if($q = request('q')){
-            $query->where(function($qsql) use ($q){
-                $qsql->whereHas('bien', function($b) use ($q){
+        if ($q = request('q')) {
+            $query->where(function ($qsql) use ($q) {
+                $qsql->whereHas('bien', function ($b) use ($q) {
                     $b->where('titre', 'like', "%{$q}%");
-                })->orWhereHas('client', function($c) use ($q){
+                })->orWhereHas('client', function ($c) use ($q) {
                     $c->where('name', 'like', "%{$q}%");
                 });
             });
         }
 
-        if($statut = request('statut')){
+        if ($statut = request('statut')) {
             $query->where('statut', $statut);
         }
 
-        if($from = request('from')){
+        if ($from = request('from')) {
             $query->where('date_visite', '>=', $from);
         }
-        if($to = request('to')){
+        if ($to = request('to')) {
             $query->where('date_visite', '<=', $to);
         }
 
@@ -46,8 +45,9 @@ class AdminVisiteController extends Controller
     public function create(Request $request)
     {
         $demandes = Demande::where('statut', 'acceptée')->get();
-        $agents = User::where('role','agent')->get();
-        return view('admin.visites.create', compact('demandes','agents'));
+        $agents = User::where('role', 'agent')->get();
+
+        return view('admin.visites.create', compact('demandes', 'agents'));
     }
 
     public function store(Request $request)
@@ -61,8 +61,8 @@ class AdminVisiteController extends Controller
         ]);
 
         $demande = Demande::findOrFail($data['demande_id']);
-        if($demande->statut !== 'acceptée'){
-            return back()->withErrors(['demande_id'=>'La demande doit être acceptée pour créer une visite.']);
+        if ($demande->statut !== 'acceptée') {
+            return back()->withErrors(['demande_id' => 'La demande doit être acceptée pour créer une visite.']);
         }
 
         $visite = Visite::create([
@@ -74,22 +74,23 @@ class AdminVisiteController extends Controller
             'remarques' => $data['remarques'] ?? null,
         ]);
 
-        return redirect()->route('admin.visites.index')->with('success','Visite créée.');
+        return redirect()->route('admin.visites.index')->with('success', 'Visite créée.');
     }
 
     public function edit(Visite $visite)
     {
-        if($visite->statut === 'effectuée'){
-            return redirect()->route('admin.visites.index')->withErrors(['visite'=>'Impossible de modifier une visite déjà effectuée.']);
+        if ($visite->statut === 'effectuée') {
+            return redirect()->route('admin.visites.index')->withErrors(['visite' => 'Impossible de modifier une visite déjà effectuée.']);
         }
-        $agents = User::where('role','agent')->get();
-        return view('admin.visites.edit', compact('visite','agents'));
+        $agents = User::where('role', 'agent')->get();
+
+        return view('admin.visites.edit', compact('visite', 'agents'));
     }
 
     public function update(Request $request, Visite $visite)
     {
-        if($visite->statut === 'effectuée'){
-            return redirect()->route('admin.visites.index')->withErrors(['visite'=>'Impossible de modifier une visite déjà effectuée.']);
+        if ($visite->statut === 'effectuée') {
+            return redirect()->route('admin.visites.index')->withErrors(['visite' => 'Impossible de modifier une visite déjà effectuée.']);
         }
         $rules = [
             'agent_id' => 'nullable|exists:users,id',
@@ -99,12 +100,14 @@ class AdminVisiteController extends Controller
         ];
         $data = $request->validate($rules);
         $visite->update($data);
-        return redirect()->route('admin.visites.index')->with('success','Visite mise à jour.');
+
+        return redirect()->route('admin.visites.index')->with('success', 'Visite mise à jour.');
     }
 
     public function destroy(Visite $visite)
     {
         $visite->delete();
-        return redirect()->route('admin.visites.index')->with('success','Visite supprimée.');
+
+        return redirect()->route('admin.visites.index')->with('success', 'Visite supprimée.');
     }
 }

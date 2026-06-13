@@ -15,7 +15,7 @@
                             <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-blue-500">
                                 <i class="fas fa-phone-alt"></i>
                             </div>
-                            <span class="font-bold">+221 33 000 00 00</span>
+                            <span class="font-bold">+221 77 123 45 67</span>
                         </div>
                         <div class="flex items-center gap-6">
                             <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-blue-500">
@@ -40,11 +40,11 @@
                 <form action="#" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="text-xs font-black uppercase text-slate-400 ml-1">Nom complet</label>
-                        <input type="text" class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-blue-500/20 font-bold" placeholder="Ex: Jean Dupont">
+                        <input type="text" class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-blue-500/20 font-bold" placeholder="Ex: Kane Mouhamed">
                     </div>
                     <div class="space-y-2">
                         <label class="text-xs font-black uppercase text-slate-400 ml-1">Email</label>
-                        <input type="email" class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-blue-500/20 font-bold" placeholder="jean@mail.com">
+                        <input type="email" class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-blue-500/20 font-bold" placeholder="kane@mail.com">
                     </div>
                     <div class="md:col-span-2 space-y-2">
                         <label class="text-xs font-black uppercase text-slate-400 ml-1">Votre message</label>

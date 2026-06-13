@@ -3,12 +3,16 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\User as UserModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
+    use HasApiTokens, Notifiable;
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
@@ -22,6 +26,9 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'budget',
+        'preferences',
+        'referent_agent_id',
         'active', // account activation flag
     ];
 
@@ -65,10 +72,32 @@ class User extends Authenticatable
         return $this->hasMany(Bien::class);
     }
 
+    public function referentAgent()
+    {
+        return $this->belongsTo(UserModel::class, 'referent_agent_id');
+    }
+
+    public function clients()
+    {
+        return $this->hasMany(UserModel::class, 'referent_agent_id');
+    }
+
     // Un client fait plusieurs demandes
     public function demandes()
     {
         return $this->hasMany(Demande::class, 'client_id');
+    }
+
+    // Visites où l'utilisateur est client
+    public function visitesAsClient()
+    {
+        return $this->hasMany(\App\Models\Visite::class, 'client_id');
+    }
+
+    // Visites où l'utilisateur est agent
+    public function visitesAsAgent()
+    {
+        return $this->hasMany(\App\Models\Visite::class, 'agent_id');
     }
 
     // Transactions où l'utilisateur est client

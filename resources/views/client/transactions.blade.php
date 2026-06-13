@@ -77,9 +77,9 @@
                                                 <i class="fas fa-eye"></i>
                                             </a>
                                         @endif
-                                        <button class="flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white transition-all shadow-sm" title="Télécharger facture">
+                                        <a href="{{ route('transactions.facture', $transaction) }}" target="_blank" class="flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white transition-all shadow-sm" title="Télécharger / Imprimer la facture">
                                             <i class="fas fa-file-invoice"></i>
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             </div>

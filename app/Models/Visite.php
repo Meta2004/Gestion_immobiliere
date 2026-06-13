@@ -25,6 +25,15 @@ class Visite extends Model
         'date_visite' => 'datetime',
     ];
 
+    protected $appends = [
+        'rapport',
+    ];
+
+    public function getRapportAttribute()
+    {
+        return $this->remarques;
+    }
+
     public function demande()
     {
         return $this->belongsTo(Demande::class);

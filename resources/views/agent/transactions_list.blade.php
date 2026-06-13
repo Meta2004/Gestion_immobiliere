@@ -44,6 +44,7 @@
                             <th class="px-8 py-5 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
                             <th class="px-8 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Montant</th>
                             <th class="px-8 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                            <th class="px-8 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
@@ -89,10 +90,20 @@
                                         {{ $transaction->date_transaction->format('d M Y') }}
                                     </div>
                                 </td>
+                                <td class="px-8 py-6 text-right whitespace-nowrap">
+                                    <div class="flex justify-end gap-2">
+                                        <a href="{{ route('agent.transactions.edit', $transaction) }}" class="inline-flex items-center px-3 py-1.5 bg-amber-50 text-amber-600 rounded-lg text-xs font-bold hover:bg-amber-600 hover:text-white transition-colors border border-amber-100">
+                                            <i class="fas fa-edit mr-1"></i> Modifier
+                                        </a>
+                                        <a href="{{ route('transactions.facture', $transaction) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white transition-colors border border-blue-100">
+                                            <i class="fas fa-file-invoice mr-1"></i> Facture
+                                        </a>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-8 py-20 text-center">
+                                <td colspan="6" class="px-8 py-20 text-center">
                                     <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200">
                                         <i class="fas fa-receipt text-3xl"></i>
                                     </div>

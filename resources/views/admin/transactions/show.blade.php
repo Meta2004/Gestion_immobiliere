@@ -8,9 +8,9 @@
                     Retour au registre
                 </a>
                 
-                <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
-                    <i class="fas fa-print"></i> Imprimer le reçu
-                </button>
+                <a href="{{ route('transactions.facture', $transaction) }}" target="_blank" class="flex items-center gap-2 px-5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
+                    <i class="fas fa-file-invoice"></i> Voir / Imprimer la Facture
+                </a>
             </div>
 
             <div class="bg-white rounded-[3rem] shadow-xl shadow-slate-200/50 overflow-hidden border border-slate-100">
